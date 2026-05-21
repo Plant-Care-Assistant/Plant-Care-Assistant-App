@@ -190,6 +190,7 @@ class GamificationService:
                 ):
                     gd.last_login_at = utc_time
                     gd.current_streak += 1
+                    gd.longest_streak = max(gd.longest_streak, gd.current_streak)
                 else:
                     xp_awarded = 0
             case flag if flag in FLAGS:
@@ -207,6 +208,8 @@ class GamificationService:
             self.s.add(Achievement(user_id=user.id, achievement_name=achievement))
 
         gd.xp += xp_awarded
+        if xp_awarded > 0:
+            gd.last_activity = utc_time
         self.s.add(gd)
 
         try:
