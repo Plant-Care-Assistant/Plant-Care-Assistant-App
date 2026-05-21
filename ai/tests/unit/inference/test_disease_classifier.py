@@ -405,6 +405,7 @@ class TestPredict:
             idx_to_disease=idx_to_disease,
             img_size=IMG_SIZE,
             health_threshold=0.0,
+            health_threshold_fallback=0.0,
             device="cpu",
         )
         image = Image.new("RGB", (224, 224), color="green")
