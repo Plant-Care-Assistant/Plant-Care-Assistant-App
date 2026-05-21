@@ -27,6 +27,7 @@ import { EditPlantDialog } from "@/components/features/plant/EditPlantDialog";
 import { getDiseaseAdvice } from "@/lib/disease/advice";
 import { SensorCard } from "@/components/features/plant/SensorCard";
 import { SensorChart } from "@/components/features/plant/SensorChart";
+import { EnvironmentStatus } from "@/components/features/plant/EnvironmentStatus";
 
 export default function PlantDetailPage() {
   const params = useParams();
@@ -308,6 +309,13 @@ export default function PlantDetailPage() {
 
           {/* IoT sensor data */}
           <SensorCard darkMode={darkMode} hours={24} />
+          <EnvironmentStatus
+            tempMin={tempMin}
+            tempMax={tempMax}
+            lightReq={lightRaw as 'low' | 'medium' | 'high'}
+            airHumReq={(plant?.air_humidity_req ?? catalog?.air_humidity_req) as 'low' | 'medium' | 'high' | null}
+            darkMode={darkMode}
+          />
           <SensorChart darkMode={darkMode} />
 
           <div className="grid grid-cols-2 gap-3">
