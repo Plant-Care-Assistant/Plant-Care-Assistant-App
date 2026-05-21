@@ -25,6 +25,8 @@ import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { PlantImageGallery } from "@/components/features/plant/PlantImageGallery";
 import { EditPlantDialog } from "@/components/features/plant/EditPlantDialog";
 import { getDiseaseAdvice } from "@/lib/disease/advice";
+import { SensorCard } from "@/components/features/plant/SensorCard";
+import { SensorChart } from "@/components/features/plant/SensorChart";
 
 export default function PlantDetailPage() {
   const params = useParams();
@@ -303,6 +305,10 @@ export default function PlantDetailPage() {
               />
             </div>
           </div>
+
+          {/* IoT sensor data */}
+          <SensorCard darkMode={darkMode} hours={24} />
+          <SensorChart darkMode={darkMode} />
 
           <div className="grid grid-cols-2 gap-3">
             <button

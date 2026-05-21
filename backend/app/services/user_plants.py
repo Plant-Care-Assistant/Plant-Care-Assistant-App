@@ -280,6 +280,12 @@ class UserPlantService:
             raise HTTPException(404, "Image not found")
         return row.fid
 
+    def get_image_fid_public(self, plant_id: int, image_id: int) -> str:
+        row = self.s.get(UserPlantImage, image_id)
+        if row is None or row.user_plant_id != plant_id:
+            raise HTTPException(404, "Image not found")
+        return row.fid
+
     def record_watering(self, user: User, plant_id: int) -> CareEvent:
         """Back-compat wrapper used by the legacy /water endpoint.
 

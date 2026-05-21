@@ -1,7 +1,7 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
-from app.routers import auth, gamification, misc, plants, user_plants, users
+from app.routers import auth, gamification, misc, plants, sensor, user_plants, users
 
 app = FastAPI(root_path="/api")
 
@@ -18,3 +18,4 @@ app.include_router(plants.router)
 app.include_router(user_plants.router)
 app.include_router(misc.router)
 app.include_router(gamification.router)
+app.include_router(sensor.router)

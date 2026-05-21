@@ -18,7 +18,8 @@ from plant_care_ai.models.disease_model import DiseasePlantModel
 if TYPE_CHECKING:
     from ultralytics import YOLO
 
-DEFAULT_HEALTH_THRESHOLD = 0.5
+DEFAULT_HEALTH_THRESHOLD = 0.70
+DEFAULT_HEALTH_THRESHOLD_FALLBACK = 0.85
 
 
 class DiseasePlantClassifier:
@@ -32,6 +33,7 @@ class DiseasePlantClassifier:
         img_size: int = 224,
         yolo_conf: float = 0.25,
         health_threshold: float = DEFAULT_HEALTH_THRESHOLD,
+        health_threshold_fallback: float = DEFAULT_HEALTH_THRESHOLD_FALLBACK,
         device: str | None = None,
     ) -> None:
         """Initialize the disease classifier.
@@ -42,8 +44,10 @@ class DiseasePlantClassifier:
             idx_to_disease: Mapping from class index to disease name.
             img_size: Input image size expected by the disease model.
             yolo_conf: Confidence threshold for YOLO leaf detections.
-            health_threshold: Sigmoid threshold above which a plant is considered
-                diseased (default 0.5). Lower values increase sensitivity.
+            health_threshold: Sigmoid threshold for leaf crops (default 0.70).
+            health_threshold_fallback: Higher threshold used when YOLO finds no
+                leaves and the full image is used — reduces false positives on
+                out-of-distribution inputs (default 0.85).
             device: Target device ('cuda' or 'cpu'). Auto-detected if None.
 
         """
@@ -54,6 +58,7 @@ class DiseasePlantClassifier:
         self.num_diseases = len(idx_to_disease)
         self.yolo_conf = yolo_conf
         self.health_threshold = health_threshold
+        self.health_threshold_fallback = health_threshold_fallback
 
         self.transform = get_plantvillage_inference_pipeline(img_size)
 
@@ -66,6 +71,7 @@ class DiseasePlantClassifier:
         *,
         yolo_conf: float = 0.25,
         health_threshold: float = DEFAULT_HEALTH_THRESHOLD,
+        health_threshold_fallback: float = DEFAULT_HEALTH_THRESHOLD_FALLBACK,
         verbose: bool = True,
     ) -> DiseasePlantClassifier:
         """Load a DiseasePlantClassifier from checkpoint files.
@@ -75,7 +81,8 @@ class DiseasePlantClassifier:
             yolo_checkpoint: Path to the YOLO leaf-detection model checkpoint.
             device: Target device. Auto-detected if None.
             yolo_conf: Confidence threshold for YOLO detections.
-            health_threshold: Sigmoid threshold above which a plant is diseased.
+            health_threshold: Sigmoid threshold for isolated leaf crops.
+            health_threshold_fallback: Higher threshold for full-image fallback.
             verbose: Whether to print loading progress.
 
         Returns:
@@ -126,6 +133,7 @@ class DiseasePlantClassifier:
             img_size=img_size,
             yolo_conf=yolo_conf,
             health_threshold=health_threshold,
+            health_threshold_fallback=health_threshold_fallback,
             device=device,
         )
 
@@ -237,16 +245,16 @@ class DiseasePlantClassifier:
         health_logits = torch.sigmoid(out["health"]).squeeze(1)
         disease_probs = torch.softmax(out["disease"], dim=1)
 
+        effective_threshold = (
+            self.health_threshold_fallback if used_full_image_fallback else self.health_threshold
+        )
         max_health_logit = float(health_logits.max().item())
-        health_label = "diseased" if max_health_logit >= self.health_threshold else "healthy"
+        health_label = "diseased" if max_health_logit >= effective_threshold else "healthy"
         health_confidence = (
             max_health_logit
-            if max_health_logit >= self.health_threshold
+            if max_health_logit >= effective_threshold
             else 1.0 - float(health_logits.min().item())
         )
-
-        if used_full_image_fallback:
-            health_confidence *= 0.7
 
         # Weight by per-leaf health probability so healthy leaves contribute less
         eps = 1e-8
@@ -265,7 +273,8 @@ class DiseasePlantClassifier:
         ]
 
         leaf_results = self._build_leaf_results(
-            crops, boxes, health_logits, disease_probs, used_full_image_fallback
+            crops, boxes, health_logits, disease_probs,
+            used_full_image_fallback, effective_threshold,
         )
 
         return {
@@ -288,6 +297,7 @@ class DiseasePlantClassifier:
         health_logits: torch.Tensor,
         disease_probs: torch.Tensor,
         used_full_image_fallback: bool,
+        threshold: float,
     ) -> list[dict[str, Any]]:
         """Build per-leaf result dicts from batch model outputs.
 
@@ -297,6 +307,7 @@ class DiseasePlantClassifier:
             health_logits: Per-crop health sigmoid outputs.
             disease_probs: Per-crop disease softmax outputs.
             used_full_image_fallback: Whether the full image was used as a single crop.
+            threshold: Health sigmoid threshold for this prediction run.
 
         Returns:
             list[dict]: Per-leaf result dicts.
@@ -311,7 +322,7 @@ class DiseasePlantClassifier:
                     "leaf_index": k,
                     "bbox": boxes[k] if not used_full_image_fallback else None,
                     "health_logit": hlp,
-                    "health_label": "diseased" if hlp >= self.health_threshold else "healthy",
+                    "health_label": "diseased" if hlp >= threshold else "healthy",
                     "top_disease": self.idx_to_disease[int(di_i[0])],
                     "top_disease_conf": float(di_p[0]),
                 }

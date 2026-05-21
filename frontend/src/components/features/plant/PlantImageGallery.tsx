@@ -21,8 +21,9 @@ interface PlantImageGalleryProps {
 }
 
 function imageUrlFor(image: UserPlantImage): string {
-  // Proxied through /blob/ to the SeaweedFS volume (parity with /my-plants/{id}/image).
-  return `/blob/${image.fid}`;
+  // Routes through the backend which sets X-Accel-Redirect → nginx proxies to SeaweedFS.
+  // Direct /blob/ requests are rejected by nginx (internal-only location).
+  return `/api/my-plants/${image.user_plant_id}/images/${image.id}`;
 }
 
 export function PlantImageGallery({

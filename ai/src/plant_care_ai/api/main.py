@@ -24,6 +24,8 @@ CHECKPOINT_PATH = os.getenv(
 DISEASE_CHECKPOINT_PATH = os.getenv("DISEASE_CHECKPOINT_PATH", "")
 YOLO_CHECKPOINT_PATH = os.getenv("YOLO_CHECKPOINT_PATH", "")
 DEVICE = os.getenv("DEVICE", "cpu")
+HEALTH_THRESHOLD = float(os.getenv("HEALTH_THRESHOLD", "0.70"))
+HEALTH_THRESHOLD_FALLBACK = float(os.getenv("HEALTH_THRESHOLD_FALLBACK", "0.85"))
 CLASS_MAPPING_PATH = os.getenv(
     "CLASS_MAPPING_PATH",
     str(Path(__file__).parent.parent.parent.parent / "models/class_id_to_name.json"),
@@ -121,6 +123,7 @@ async def lifespan(_app: FastAPI) -> AsyncGenerator[None, None]:
                 disease_checkpoint=DISEASE_CHECKPOINT_PATH,
                 yolo_checkpoint=YOLO_CHECKPOINT_PATH,
                 device=DEVICE,
+                health_threshold=HEALTH_THRESHOLD,
                 verbose=True,
             )
             combined_classifier = CombinedPlantClassifier(disease_classifier, classifier)
