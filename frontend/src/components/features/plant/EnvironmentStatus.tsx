@@ -165,7 +165,7 @@ export function EnvironmentStatus({
             <StatusRow
               darkMode={darkMode}
               icon={<Droplets className="h-4 w-4" />}
-              label="Wilgotność powietrza"
+              label="Wilgotność gleby"
               status={airStatus}
               currentText={stats?.humidity_lvl ? LEVEL_PL[stats.humidity_lvl] : '—'}
               preferredText={LEVEL_PL[airHumReq]}

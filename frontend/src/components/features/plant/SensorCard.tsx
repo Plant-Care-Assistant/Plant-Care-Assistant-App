@@ -135,7 +135,7 @@ export function SensorCard({ darkMode, hours = 24 }: SensorCardProps) {
           <MetricTile
             darkMode={darkMode}
             icon={<Droplets className="h-3.5 w-3.5" />}
-            label="Wilgotność"
+            label="Wilgotność gleby"
             value={stats.humidity.current?.toFixed(1) ?? '—'}
             unit="%"
             sub={`min ${stats.humidity.min?.toFixed(1) ?? '—'} / max ${stats.humidity.max?.toFixed(1) ?? '—'}`}

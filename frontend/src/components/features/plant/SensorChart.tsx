@@ -152,7 +152,7 @@ export function SensorChart({ darkMode }: SensorChartProps) {
       {/* 1. Temperatura + Wilgotność (continuous) */}
       <div>
         <p className={`text-xs font-medium mb-2 ${darkMode ? 'text-neutral-400' : 'text-neutral-500'}`}>
-          Temperatura & Wilgotność
+          Temperatura & Wilgotność gleby
         </p>
         {isLoading ? skeleton : chartData.length === 0 ? empty : (
           <ResponsiveContainer width="100%" height={200}>
@@ -168,10 +168,10 @@ export function SensorChart({ darkMode }: SensorChartProps) {
                 contentStyle={{ background: tooltipBg, border: `1px solid ${tooltipBorder}`, borderRadius: 8, fontSize: 12 }}
                 labelFormatter={(v) => formatTick(v, hours)}
                 formatter={(value: number, name: string) =>
-                  name === 'temp' ? [`${value?.toFixed(1)}°C`, 'Temperatura'] : [`${value?.toFixed(1)}%`, 'Wilgotność']
+                  name === 'temp' ? [`${value?.toFixed(1)}°C`, 'Temperatura'] : [`${value?.toFixed(1)}%`, 'Wilgotność gleby']
                 }
               />
-              <Legend formatter={(v) => v === 'temp' ? 'Temperatura' : 'Wilgotność'}
+              <Legend formatter={(v) => v === 'temp' ? 'Temperatura' : 'Wilgotność gleby'}
                 wrapperStyle={{ fontSize: 12, color: text }} />
               <Line yAxisId="temp" type="monotone" dataKey="temp"
                 stroke={COLOR_TEMP} dot={false} strokeWidth={1.5} />
