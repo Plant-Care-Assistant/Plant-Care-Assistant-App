@@ -44,10 +44,10 @@ function StatusRow({
   icon, label, status, currentText, preferredText, tooLowMsg, tooHighMsg, darkMode,
 }: RowProps) {
   const cfg = {
-    ok:       { color: 'text-green-500',  bg: darkMode ? 'bg-green-900/20' : 'bg-green-50',  border: darkMode ? 'border-green-800' : 'border-green-200',  Icon: CheckCircle2, msg: 'W normie' },
-    too_low:  { color: 'text-blue-500',   bg: darkMode ? 'bg-blue-900/20'  : 'bg-blue-50',   border: darkMode ? 'border-blue-800'  : 'border-blue-200',   Icon: ArrowDown,    msg: tooLowMsg  },
-    too_high: { color: 'text-orange-500', bg: darkMode ? 'bg-orange-900/20': 'bg-orange-50', border: darkMode ? 'border-orange-800': 'border-orange-200', Icon: ArrowUp,      msg: tooHighMsg },
-    no_data:  { color: 'text-neutral-400',bg: darkMode ? 'bg-neutral-800'  : 'bg-neutral-50',border: darkMode ? 'border-neutral-700': 'border-neutral-200',Icon: AlertTriangle, msg: 'Brak danych' },
+    ok:       { color: 'text-secondary',   bg: darkMode ? 'bg-secondary/15' : 'bg-secondary/10', border: darkMode ? 'border-secondary/40' : 'border-secondary/30', Icon: CheckCircle2,  msg: 'W normie' },
+    too_low:  { color: 'text-accent-dark', bg: darkMode ? 'bg-accent/15'    : 'bg-accent/10',    border: darkMode ? 'border-accent/40'    : 'border-accent/30',    Icon: ArrowDown,     msg: tooLowMsg  },
+    too_high: { color: 'text-accent2',     bg: darkMode ? 'bg-accent2/15'   : 'bg-accent2/10',   border: darkMode ? 'border-accent2/40'   : 'border-accent2/30',   Icon: ArrowUp,       msg: tooHighMsg },
+    no_data:  { color: 'text-neutral-400', bg: darkMode ? 'bg-neutral-800'  : 'bg-neutral-50',   border: darkMode ? 'border-neutral-700'  : 'border-neutral-200',  Icon: AlertTriangle, msg: 'Brak danych' },
   }[status];
 
   return (
@@ -119,8 +119,8 @@ export function EnvironmentStatus({
         {!isLoading && totalChecked > 0 && (
           <span className={`text-xs font-semibold px-2 py-0.5 rounded-full ${
             allOk
-              ? 'bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400'
-              : 'bg-orange-100 text-orange-700 dark:bg-orange-900/30 dark:text-orange-400'
+              ? darkMode ? 'bg-secondary/25 text-secondary' : 'bg-secondary/15 text-secondary'
+              : darkMode ? 'bg-accent2/25 text-accent2'    : 'bg-accent2/15 text-accent2'
           }`}>
             {okCount}/{totalChecked} w normie
           </span>

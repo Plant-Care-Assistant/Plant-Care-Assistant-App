@@ -24,6 +24,11 @@ const PERIOD_OPTIONS = [
   { label: '7d', hours: 168 },
 ];
 
+// Project palette (globals.css): accent2 / accent / nature
+const COLOR_TEMP = '#EC8BAE';
+const COLOR_HUM = '#87CEEB';
+const COLOR_LIGHT = '#9ACD32';
+
 const LEVEL_NUM: Record<LevelValue, number> = { low: 1, medium: 2, high: 3 };
 const LEVEL_LABEL: Record<number, string> = { 1: 'Niski', 2: 'Średni', 3: 'Wysoki' };
 
@@ -38,8 +43,8 @@ function humGradient(id: string) {
   return (
     <defs>
       <linearGradient id={id} x1="0" y1="0" x2="0" y2="1">
-        <stop offset="0%" stopColor="#60a5fa" stopOpacity={0.6} />
-        <stop offset="100%" stopColor="#60a5fa" stopOpacity={0.05} />
+        <stop offset="0%" stopColor={COLOR_HUM} stopOpacity={0.6} />
+        <stop offset="100%" stopColor={COLOR_HUM} stopOpacity={0.05} />
       </linearGradient>
     </defs>
   );
@@ -49,8 +54,8 @@ function lightGradient(id: string) {
   return (
     <defs>
       <linearGradient id={id} x1="0" y1="0" x2="0" y2="1">
-        <stop offset="0%" stopColor="#fbbf24" stopOpacity={0.7} />
-        <stop offset="100%" stopColor="#fbbf24" stopOpacity={0.05} />
+        <stop offset="0%" stopColor={COLOR_LIGHT} stopOpacity={0.7} />
+        <stop offset="100%" stopColor={COLOR_LIGHT} stopOpacity={0.05} />
       </linearGradient>
     </defs>
   );
@@ -62,21 +67,24 @@ interface TooltipPayload {
 }
 
 function LevelTooltip({
-  active, payload, label, hours, type,
+  active, payload, label, hours, type, darkMode,
 }: {
   active?: boolean;
   payload?: TooltipPayload[];
   label?: string;
   hours: number;
   type: 'humidity' | 'light';
+  darkMode?: boolean;
 }) {
   if (!active || !payload?.length || !label) return null;
   const val = payload[0]?.value;
   const levelStr = val ? LEVEL_LABEL[Math.round(val)] : '—';
-  const color = type === 'humidity' ? '#60a5fa' : '#fbbf24';
+  const color = type === 'humidity' ? COLOR_HUM : COLOR_LIGHT;
   return (
-    <div className="rounded-lg border border-neutral-200 bg-white px-3 py-2 shadow-md text-xs dark:bg-neutral-800 dark:border-neutral-700">
-      <p className="text-neutral-500 mb-1">{formatTick(label, hours)}</p>
+    <div className={`rounded-lg border px-3 py-2 shadow-md text-xs ${
+      darkMode ? 'bg-neutral-800 border-neutral-700' : 'bg-white border-neutral-200'
+    }`}>
+      <p className={`mb-1 ${darkMode ? 'text-neutral-400' : 'text-neutral-500'}`}>{formatTick(label, hours)}</p>
       <p style={{ color }} className="font-semibold">{levelStr}</p>
     </div>
   );
@@ -166,9 +174,9 @@ export function SensorChart({ darkMode }: SensorChartProps) {
               <Legend formatter={(v) => v === 'temp' ? 'Temperatura' : 'Wilgotność'}
                 wrapperStyle={{ fontSize: 12, color: text }} />
               <Line yAxisId="temp" type="monotone" dataKey="temp"
-                stroke="#f97316" dot={false} strokeWidth={1.5} />
+                stroke={COLOR_TEMP} dot={false} strokeWidth={1.5} />
               <Line yAxisId="hum" type="monotone" dataKey="hum"
-                stroke="#3b82f6" dot={false} strokeWidth={1.5} />
+                stroke={COLOR_HUM} dot={false} strokeWidth={1.5} />
             </LineChart>
           </ResponsiveContainer>
         )}
@@ -190,8 +198,8 @@ export function SensorChart({ darkMode }: SensorChartProps) {
                 tickFormatter={(v) => LEVEL_LABEL[v] ?? ''} tick={{ fontSize: 10, fill: text }} />
               <ReferenceLine y={1.5} stroke={grid} strokeDasharray="2 2" />
               <ReferenceLine y={2.5} stroke={grid} strokeDasharray="2 2" />
-              <Tooltip content={<LevelTooltip hours={hours} type="humidity" />} />
-              <Area type="stepAfter" dataKey="humLvl" stroke="#3b82f6" strokeWidth={2}
+              <Tooltip content={<LevelTooltip hours={hours} type="humidity" darkMode={darkMode} />} />
+              <Area type="stepAfter" dataKey="humLvl" stroke={COLOR_HUM} strokeWidth={2}
                 fill="url(#humGrad)" connectNulls dot={false} name="humLvl" />
             </AreaChart>
           </ResponsiveContainer>
@@ -214,8 +222,8 @@ export function SensorChart({ darkMode }: SensorChartProps) {
                 tickFormatter={(v) => LEVEL_LABEL[v] ?? ''} tick={{ fontSize: 10, fill: text }} />
               <ReferenceLine y={1.5} stroke={grid} strokeDasharray="2 2" />
               <ReferenceLine y={2.5} stroke={grid} strokeDasharray="2 2" />
-              <Tooltip content={<LevelTooltip hours={hours} type="light" />} />
-              <Area type="stepAfter" dataKey="lightLvl" stroke="#fbbf24" strokeWidth={2}
+              <Tooltip content={<LevelTooltip hours={hours} type="light" darkMode={darkMode} />} />
+              <Area type="stepAfter" dataKey="lightLvl" stroke={COLOR_LIGHT} strokeWidth={2}
                 fill="url(#lightGrad)" connectNulls dot={false} name="lightLvl" />
             </AreaChart>
           </ResponsiveContainer>

@@ -308,14 +308,16 @@ export default function PlantDetailPage() {
           </div>
 
           {/* IoT sensor data */}
-          <SensorCard darkMode={darkMode} hours={24} />
-          <EnvironmentStatus
-            tempMin={tempMin}
-            tempMax={tempMax}
-            lightReq={lightRaw as 'low' | 'medium' | 'high'}
-            airHumReq={(plant?.air_humidity_req ?? catalog?.air_humidity_req) as 'low' | 'medium' | 'high' | null}
-            darkMode={darkMode}
-          />
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+            <SensorCard darkMode={darkMode} hours={24} />
+            <EnvironmentStatus
+              tempMin={tempMin}
+              tempMax={tempMax}
+              lightReq={lightRaw as 'low' | 'medium' | 'high'}
+              airHumReq={(plant?.air_humidity_req ?? catalog?.air_humidity_req) as 'low' | 'medium' | 'high' | null}
+              darkMode={darkMode}
+            />
+          </div>
           <SensorChart darkMode={darkMode} />
 
           <div className="grid grid-cols-2 gap-3">
