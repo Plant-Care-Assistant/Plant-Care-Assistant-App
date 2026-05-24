@@ -124,10 +124,9 @@ def upload_user_plant_image(
 def read_user_plant_image_blob(
     plant_id: int,
     image_id: int,
-    user: LoggedUserDep,
     service: UserPlantServiceDep,
 ):
-    fid = service.get_image_fid(user, plant_id, image_id)
+    fid = service.get_image_fid_public(plant_id, image_id)
     vid, bid = fid.split(",", 1)
     response = Response()
     response.headers["X-Accel-Redirect"] = f"/blob/{vid}/{bid}/plant.jpg"

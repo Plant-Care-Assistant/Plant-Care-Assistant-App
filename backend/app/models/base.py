@@ -151,6 +151,16 @@ class LevelsXpRanges(SQLModel, table=True):
     req_xp: int
 
 
+class SensorData(SQLModel, table=True):
+    __tablename__: str = "sensor_data"  # type: ignore
+    id: int | None = Field(default=None, primary_key=True)
+    temperature: float | None = None
+    humidity: float | None = None
+    humidity_lvl: HumidityLevel | None = None
+    light_lvl: LightLevel | None = None
+    measured_at: datetime = Field()
+
+
 class GamificationData(SQLModel, table=True):
     __tablename__: str = "gamification_data"  # type: ignore
     id: int | None = Field(default=None, primary_key=True)
