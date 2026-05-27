@@ -149,10 +149,10 @@ export function SensorChart({ darkMode }: SensorChartProps) {
         </div>
       </div>
 
-      {/* 1. Temperatura + Wilgotność (continuous) */}
+      {/* 1. Temperatura + Wilgotność powietrza (continuous) */}
       <div>
         <p className={`text-xs font-medium mb-2 ${darkMode ? 'text-neutral-400' : 'text-neutral-500'}`}>
-          Temperatura & Wilgotność gleby
+          Temperatura & Wilgotność powietrza
         </p>
         {isLoading ? skeleton : chartData.length === 0 ? empty : (
           <ResponsiveContainer width="100%" height={200}>
@@ -168,10 +168,10 @@ export function SensorChart({ darkMode }: SensorChartProps) {
                 contentStyle={{ background: tooltipBg, border: `1px solid ${tooltipBorder}`, borderRadius: 8, fontSize: 12 }}
                 labelFormatter={(v) => formatTick(v, hours)}
                 formatter={(value: number, name: string) =>
-                  name === 'temp' ? [`${value?.toFixed(1)}°C`, 'Temperatura'] : [`${value?.toFixed(1)}%`, 'Wilgotność gleby']
+                  name === 'temp' ? [`${value?.toFixed(1)}°C`, 'Temperatura'] : [`${value?.toFixed(1)}%`, 'Wilgotność powietrza']
                 }
               />
-              <Legend formatter={(v) => v === 'temp' ? 'Temperatura' : 'Wilgotność gleby'}
+              <Legend formatter={(v) => v === 'temp' ? 'Temperatura' : 'Wilgotność powietrza'}
                 wrapperStyle={{ fontSize: 12, color: text }} />
               <Line yAxisId="temp" type="monotone" dataKey="temp"
                 stroke={COLOR_TEMP} dot={false} strokeWidth={1.5} />
@@ -182,10 +182,10 @@ export function SensorChart({ darkMode }: SensorChartProps) {
         )}
       </div>
 
-      {/* 2. Poziom wilgotności (stepped area) */}
+      {/* 2. Poziom wilgotności gleby (stepped area) */}
       <div>
         <p className={`text-xs font-medium mb-2 ${darkMode ? 'text-neutral-400' : 'text-neutral-500'}`}>
-          Poziom wilgotności
+          Wilgotność gleby
         </p>
         {isLoading ? skeleton : chartData.length === 0 ? empty : (
           <ResponsiveContainer width="100%" height={110}>

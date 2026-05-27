@@ -1,9 +1,9 @@
 CREATE TABLE IF NOT EXISTS sensor_data (
     id SERIAL PRIMARY KEY,
-    temperature NUMERIC(5, 2),          -- Obsłuży np. -20.55
-    humidity NUMERIC(5, 2),             -- Obsłuży np. 99.99
-    humidity_lvl humidity_level,        -- Typ ENUM: 'low', 'medium', 'high'
-    light_lvl light_level,              -- Typ ENUM: 'low', 'medium', 'high'
+    temperature NUMERIC(5, 2),          -- temperatura powietrza (°C), z DHT22
+    humidity NUMERIC(5, 2),             -- wilgotność powietrza (%), z DHT22
+    humidity_lvl humidity_level,        -- wilgotność gleby: ENUM 'low'/'medium'/'high', z czujnika gleby
+    light_lvl light_level,              -- nasłonecznienie: ENUM 'low'/'medium'/'high', z LDR
     measured_at TIMESTAMPTZ NOT NULL    -- Czas z Azure Event Hub
 );
 
