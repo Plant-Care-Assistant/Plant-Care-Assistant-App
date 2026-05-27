@@ -1,7 +1,7 @@
 from datetime import datetime
 from typing import Any
 
-from pydantic import BaseModel, ConfigDict, EmailStr, Field
+from pydantic import BaseModel, ConfigDict, EmailStr, Field, model_validator
 
 from app.models.base import CareType, HumidityLevel, LightLevel
 
@@ -35,6 +35,15 @@ class UserPreferences(BaseModel):
     weather_tips: bool = True
 
 
+def _validate_temp_range(values: "UserPlantCreate | UserPlantUpdate") -> "UserPlantCreate | UserPlantUpdate":  # noqa: E501
+    mn = values.preferred_temp_min
+    mx = values.preferred_temp_max
+    if mn is not None and mx is not None and mn > mx:
+        msg = "preferred_temp_min must be <= preferred_temp_max"
+        raise ValueError(msg)
+    return values
+
+
 class UserPlantCreate(BaseModel):
     plant_catalog_id: int | None = None
     custom_name: str | None = None
@@ -54,6 +63,8 @@ class UserPlantCreate(BaseModel):
     last_health_check_at: datetime | None = None
     last_diseases: list[dict[str, Any]] | None = None
 
+    _check_temp = model_validator(mode="after")(_validate_temp_range)
+
 
 class UserPlantUpdate(BaseModel):
     plant_catalog_id: int | None = None
@@ -72,6 +83,8 @@ class UserPlantUpdate(BaseModel):
     last_health_label: str | None = None
     last_health_confidence: float | None = None
     last_health_check_at: datetime | None = None
+
+    _check_temp = model_validator(mode="after")(_validate_temp_range)
     last_diseases: list[dict[str, Any]] | None = None
 
 
