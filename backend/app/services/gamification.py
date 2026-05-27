@@ -184,15 +184,21 @@ class GamificationService:
                     xp_awarded = 0
 
             case GameAction.daily_login_bonus:
-                if (
-                    gd.last_login_at is None
-                    or utc_time.date() != gd.last_login_at.date()
-                ):
+                if gd.last_login_at is None:
+                    gd.last_login_at = utc_time
+                    gd.current_streak = 1
+                    gd.longest_streak = max(gd.longest_streak, gd.current_streak)
+                elif utc_time.date() == gd.last_login_at.date():
+                    # Already awarded today.
+                    xp_awarded = 0
+                else:
+                    days_gap = (utc_time.date() - gd.last_login_at.date()).days
+                    if days_gap > 1:
+                        # Streak broken — reset before incrementing.
+                        gd.current_streak = 0
                     gd.last_login_at = utc_time
                     gd.current_streak += 1
                     gd.longest_streak = max(gd.longest_streak, gd.current_streak)
-                else:
-                    xp_awarded = 0
             case flag if flag in FLAGS:
                 if flag.name not in gd.flags:
                     gd.flags.append(flag.name)

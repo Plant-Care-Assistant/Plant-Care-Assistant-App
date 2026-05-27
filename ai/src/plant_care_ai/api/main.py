@@ -241,11 +241,11 @@ async def _read_image(file: UploadFile) -> Image.Image:
         HTTPException: On invalid file type or file too large.
 
     """
-    allowed_types = {"image/jpeg", "image/png", "image/jpg"}
+    allowed_types = {"image/jpeg", "image/png", "image/jpg", "image/webp"}
     if file.content_type not in allowed_types:
         raise HTTPException(
             status_code=400,
-            detail=f"Invalid file type: {file.content_type}. Only JPEG/PNG allowed.",
+            detail=f"Invalid file type: {file.content_type}. Only JPEG/PNG/WebP allowed.",
         )
     image_bytes = await file.read()
     if len(image_bytes) > MAX_FILE_SIZE_BYTES:
@@ -292,7 +292,7 @@ def health_check() -> HealthResponse:
 
 @app.post("/predict")
 async def predict_plant(
-    file: Annotated[UploadFile, File(description="Plant image (JPEG/PNG)")],
+    file: Annotated[UploadFile, File(description="Plant image (JPEG/PNG/WebP)")],
     top_k: int = 5,
 ) -> PredictionResponse:
     """Identify plant species from uploaded image.
@@ -339,7 +339,7 @@ async def predict_plant(
 
 @app.post("/predict/disease")
 async def predict_disease(
-    file: Annotated[UploadFile, File(description="Plant image (JPEG/PNG)")],
+    file: Annotated[UploadFile, File(description="Plant image (JPEG/PNG/WebP)")],
     top_k_diseases: int = 3,
 ) -> DiseaseResponse:
     """Detect plant health status and diseases from uploaded image.
@@ -390,7 +390,7 @@ async def predict_disease(
 
 @app.post("/predict/combined")
 async def predict_combined(
-    file: Annotated[UploadFile, File(description="Plant image (JPEG/PNG)")],
+    file: Annotated[UploadFile, File(description="Plant image (JPEG/PNG/WebP)")],
     top_k_species: int = 5,
     top_k_diseases: int = 3,
 ) -> CombinedResponse:

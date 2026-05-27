@@ -18,6 +18,13 @@ router = APIRouter(prefix="/my-plants", tags=["user_plants"])
 UPSD = UserPlantServiceDep
 
 
+def _parse_fid(fid: str) -> tuple[str, str]:
+    parts = fid.split(",", 1)
+    if len(parts) != 2 or not parts[0] or not parts[1]:  # noqa: PLR2004
+        raise HTTPException(500, "Invalid image reference")
+    return parts[0], parts[1]
+
+
 @router.get("", response_model=list[UserPlantPublic])
 @router.get("/", response_model=list[UserPlantPublic])
 def read_user_plants(user: LoggedUserDep, service: UserPlantServiceDep):
@@ -45,7 +52,7 @@ async def read_user_plant_image(
     user: LoggedUserDep,
     service: UserPlantServiceDep,
 ):
-    vid, bid = service.download_image(user, plant_id).split(",", 1)
+    vid, bid = _parse_fid(service.download_image(user, plant_id))
 
     response = Response()
     redirect = f"/blob/{vid}/{bid}/plant.jpg"
@@ -127,7 +134,7 @@ def read_user_plant_image_blob(
     service: UserPlantServiceDep,
 ):
     fid = service.get_image_fid_public(plant_id, image_id)
-    vid, bid = fid.split(",", 1)
+    vid, bid = _parse_fid(fid)
     response = Response()
     response.headers["X-Accel-Redirect"] = f"/blob/{vid}/{bid}/plant.jpg"
     response.headers["Content-Disposition"] = "inline; filename=plant.jpg"
