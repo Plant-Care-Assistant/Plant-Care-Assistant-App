@@ -1,6 +1,17 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
+  // Allow the Next.js dev server to accept requests proxied through a public
+  // tunnel (ngrok / cloudflare) during demos. Dev-only; ignored in production.
+  allowedDevOrigins: [
+    "*.ngrok-free.app",
+    "*.ngrok-free.dev",
+    "*.ngrok.io",
+    "*.ngrok.app",
+    "*.ngrok.dev",
+    "*.trycloudflare.com",
+    "*.loca.lt",
+  ],
   async rewrites() {
     return [
       {

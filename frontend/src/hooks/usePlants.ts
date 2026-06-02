@@ -47,7 +47,7 @@ export function useAddPlantMutation() {
     onSuccess: async (createdPlant, variables) => {
       if (variables.imageUrl && createdPlant.id) {
         // Optimistic local cache so the card has something to show before the gallery upload finishes.
-        savePlantImage(createdPlant.id, variables.imageUrl);
+        await savePlantImage(createdPlant.id, variables.imageUrl);
         try {
           const file = dataUrlToFile(variables.imageUrl, `scan-${Date.now()}.jpg`);
           await plantApi.uploadImage(createdPlant.id, file);

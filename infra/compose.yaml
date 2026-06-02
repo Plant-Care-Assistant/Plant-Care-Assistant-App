@@ -32,6 +32,9 @@ services:
             - ../.env
         volumes:
             - ../backend:/workroot
+            # Container-managed venv so uv can write it (the bind mount above
+            # is not writable by the non-root runner user on Windows).
+            - /workroot/.venv
         network_mode: service:sidecar
         depends_on:
             - sidecar

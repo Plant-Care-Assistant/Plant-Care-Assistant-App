@@ -18,6 +18,13 @@ class Settings(BaseSettings):
         validation_alias="BLOBSTORAGE_BACKEND_URL",
     )
     jwt_secret: str = Field(validation_alias="JWT_SECRET")
+    # Prod serves blobs via nginx X-Accel-Redirect (efficient, offloaded).
+    # Dev has no nginx, so the API must stream the bytes itself; enable via
+    # SERVE_BLOB_INLINE=true in the dev compose.
+    serve_blob_inline: bool = Field(
+        default=False,
+        validation_alias="SERVE_BLOB_INLINE",
+    )
 
 
 settings = Settings()  # type: ignore[reportMissingParameterType]
