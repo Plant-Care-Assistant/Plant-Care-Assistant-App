@@ -41,6 +41,9 @@ services:
       JWT_SECRET: dev-secret-key-change-in-production
       BLOBSTORAGE_URL: "seaweedfs:9333"
       BLOBSTORAGE_BACKEND_URL: "seaweedfs:8333"
+      # No nginx in dev — stream image blobs from the API instead of
+      # relying on nginx X-Accel-Redirect.
+      SERVE_BLOB_INLINE: "true"
     ports:
       - "8000:8000"
     volumes:

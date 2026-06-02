@@ -11,7 +11,8 @@ from app.models.requests import (
     UserPlantUpdate,
 )
 from app.services.security import LoggedUserDep
-from app.services.user_plants import UserPlantServiceDep
+from app.services.user_plants import UserPlantService, UserPlantServiceDep
+from app.settings import settings
 
 router = APIRouter(prefix="/my-plants", tags=["user_plants"])
 
@@ -23,6 +24,31 @@ def _parse_fid(fid: str) -> tuple[str, str]:
     if len(parts) != 2 or not parts[0] or not parts[1]:  # noqa: PLR2004
         raise HTTPException(500, "Invalid image reference")
     return parts[0], parts[1]
+
+
+def _blob_response(service: UserPlantService, fid: str) -> Response:
+    """Build the image response for a blob fid.
+
+    Dev streams the bytes directly; prod hands off to nginx via
+    X-Accel-Redirect (see ``settings.serve_blob_inline``).
+
+    Returns:
+        A Response carrying either the image bytes (dev) or the
+        X-Accel-Redirect header (prod).
+
+    """
+    vid, bid = _parse_fid(fid)
+    if settings.serve_blob_inline:
+        data, content_type = service.fetch_blob(fid)
+        return Response(
+            content=data,
+            media_type=content_type,
+            headers={"Content-Disposition": "inline; filename=plant.jpg"},
+        )
+    response = Response()
+    response.headers["X-Accel-Redirect"] = f"/blob/{vid}/{bid}/plant.jpg"
+    response.headers["Content-Disposition"] = "inline; filename=plant.jpg"
+    return response
 
 
 @router.get("", response_model=list[UserPlantPublic])
@@ -52,13 +78,7 @@ async def read_user_plant_image(
     user: LoggedUserDep,
     service: UserPlantServiceDep,
 ):
-    vid, bid = _parse_fid(service.download_image(user, plant_id))
-
-    response = Response()
-    redirect = f"/blob/{vid}/{bid}/plant.jpg"
-    response.headers["X-Accel-Redirect"] = redirect
-    response.headers["Content-Disposition"] = "inline; filename=plant.jpg"
-    return response
+    return _blob_response(service, service.download_image(user, plant_id))
 
 
 @router.post("/{plant_id}/image")
@@ -133,12 +153,7 @@ def read_user_plant_image_blob(
     image_id: int,
     service: UserPlantServiceDep,
 ):
-    fid = service.get_image_fid_public(plant_id, image_id)
-    vid, bid = _parse_fid(fid)
-    response = Response()
-    response.headers["X-Accel-Redirect"] = f"/blob/{vid}/{bid}/plant.jpg"
-    response.headers["Content-Disposition"] = "inline; filename=plant.jpg"
-    return response
+    return _blob_response(service, service.get_image_fid_public(plant_id, image_id))
 
 
 @router.delete("/{plant_id}/images/{image_id}")

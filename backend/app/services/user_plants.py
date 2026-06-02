@@ -286,6 +286,27 @@ class UserPlantService:
             raise HTTPException(404, "Image not found")
         return row.fid
 
+    def fetch_blob(self, fid: str) -> tuple[bytes, str]:
+        """Fetch raw image bytes straight from SeaweedFS.
+
+        Used in dev where there is no nginx to honour X-Accel-Redirect, so the
+        API streams the blob itself.
+
+        Returns:
+            Tuple of (image bytes, content-type).
+
+        Raises:
+            HTTPException: 502 if blob storage cannot be reached.
+
+        """
+        try:
+            resp = httpx.get(f"http://{BLOB_BACKEND_URL}/{fid}", timeout=HTTP_TIMEOUT)
+            resp.raise_for_status()
+        except httpx.HTTPError as e:
+            logger.exception("Failed to fetch blob %s", fid)
+            raise HTTPException(502, f"Failed to fetch image: {e}") from e
+        return resp.content, resp.headers.get("content-type", "image/jpeg")
+
     def record_watering(self, user: User, plant_id: int) -> CareEvent:
         """Back-compat wrapper used by the legacy /water endpoint.
 
